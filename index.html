@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>STUDYIQ</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
+header{padding:20px;background:#172337;display:flex;justify-content:space-between}
+.logo{font-size:25px;font-weight:bold;color:#80aaff}
+main{max-width:850px;margin:auto;padding:18px}
+h1{font-size:27px}
+h2{font-size:19px}
+.muted{color:#9baac0;font-size:13px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:15px 0}
+button{border:0;border-radius:9px;background:#5689f5;color:white;padding:12px;font-weight:bold}
+button:disabled{opacity:.5}
+.secondary{background:#30415b}
+.danger{background:#a83c50}
+.panel,.stat{background:#1c2b41;border:1px solid #30415b;border-radius:13px;padding:15px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.stat strong{display:block;font-size:24px;color:#8db5ff;margin-top:7px}
+input{width:100%;padding:13px;margin:7px 0 12px;border-radius:8px;border:1px solid #43536b;background:#101c2d;color:white;font-size:15px}
+.hidden{display:none}
+.task,.subject,.flash{background:#263750;padding:12px;border-radius:9px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:9px}
+.task.done{opacity:.55;text-decoration:line-through}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.timer{text-align:center;font-size:55px;margin:22px;font-weight:bold}
+#chat{height:300px;overflow-y:auto;margin:15px 0}
+.message{padding:12px;background:#263750;border-radius:10px;margin:9px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+footer{text-align:center;padding:30px;color:#788ba6;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">STUDYIQ.</div>
+<span class="muted">STUDY SMARTER</span>
+</header>
+
+<main>
+
+<section id="dashboard">
+<h1>Welcome to STUDYIQ.</h1>
+<p class="muted">Your learning journey starts here.</p>
+
+<div class="stats">
+<div class="stat">Tasks<strong id="total">0</strong></div>
+<div class="stat">Completed<strong id="completed">0</strong></div>
+<div class="stat">Subjects<strong id="subjectCount">0</strong></div>
+</div>
+
+<div class="panel">
+<h2>Your progress</h2>
+<div style="background:#34445d;height:10px;border-radius:10px">
+<div id="progress" style="background:#699aff;width:0%;height:10px;border-radius:10px"></div>
+</div>
+<p class="muted" id="progressText">0% completed</p>
+</div>
+</section>
+
+<nav>
+<button onclick="show('dashboard')">Home</button>
+<button onclick="show('tasks')" class="secondary">Tasks</button>
+<button onclick="show('subjects')" class="secondary">Subjects</button>
+<button onclick="show('timer')" class="secondary">Focus</button>
+<button onclick="show('cards')" class="secondary">Flashcards</button>
+<button onclick="show('assistant')" class="secondary">IQ Assistant</button>
+</nav>
+
+<section id="tasks" class="hidden">
+<div class="panel">
+<h2>Study tasks</h2>
+<input id="taskInput" placeholder="What do you need to study?">
+<button onclick="addTask()">Add task</button>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section id="subjects" class="hidden">
+<div class="panel">
+<h2>My subjects</h2>
+<input id="subjectInput" placeholder="e.g. Mathematics">
+<button onclick="addSubject()">Add subject</button>
+<div id="subjectList"></div>
+</div>
+</section>
+
+<section id="timer" class="hidden">
+<div class="panel">
+<h2>Focus session</h2>
+<p class="muted">Concentrate on one task at a time.</p>
+<div class="timer" id="clock">25:00</div>
+<div class="actions">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()" class="secondary">Pause</button>
+<button onclick="resetTimer()" class="danger">Reset</button>
+</div>
+</div>
+</section>
+
+<section id="cards" class="hidden">
+<div class="panel">
+<h2>Flashcards</h2>
+<input id="question" placeholder="Question">
+<input id="answer" placeholder="Answer">
+<button onclick="addCard()">Create flashcard</button>
+<div id="cardList"></div>
+</div>
+</section>
+
+<section id="assistant" class="hidden">
+<div class="panel">
+<h2>IQ Assistant</h2>
+<p class="muted">Your personal AI study companion.</p>
+<p id="connection" class="muted">Checking connection...</p>
+
+<div id="chat">
+<div class="message">IQ Assistant: Hello! What would you like to learn today?</div>
+</div>
+
+<input id="chatInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')askIQ()">
+
+<button id="sendButton" onclick="askIQ()">Send message</button>
+<button onclick="clearChat()" class="secondary">Clear chat</button>
+</div>
+</section>
+
+<footer>STUDYIQ © 2026 · Education without boundaries.</footer>
+
+</main>
+
+<script>
+const load = key => JSON.parse(localStorage.getItem(key)||'[]');
+
+let tasks=load('siq_tasks');
+let subjects=load('siq_subjects');
+let cards=load('siq_cards');
+
+function save(){
+localStorage.setItem('siq_tasks',JSON.stringify(tasks));
+localStorage.setItem('siq_subjects',JSON.stringify(subjects));
+localStorage.setItem('siq_cards',JSON.stringify(cards));
+render();
+}
+
+function show(id){
+['dashboard','tasks','subjects','timer','cards','assistant'].forEach(x=>{
+document.getElementById(x).classList.toggle('hidden',x!==id);
+});
+}
+
+function addTask(){
+let v=document.getElementById('taskInput').value.trim();
+if(!v)return;
+tasks.push({text:v,done:false});
+document.getElementById('taskInput').value='';
+save();
+}
+
+function toggleTask(i){tasks[i].done=!tasks[i].done;save()}
+function deleteTask(i){tasks.splice(i,1);save()}
+
+function addSubject(){
+let v=document.getElementById('subjectInput').value.trim();
+if(!v)return;
+subjects.push(v);
+document.getElementById('subjectInput').value='';
+save();
+}
+
+function deleteSubject(i){subjects.splice(i,1);save()}
+
+function addCard(){
+let q=document.getElementById('question').value.trim();
+let a=document.getElementById('answer').value.trim();
+if(!q||!a)return;
+cards.push({q,a});
+document.getElementById('question').value='';
+document.getElementById('answer').value='';
+save();
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function render(){
+document.getElementById('taskList').innerHTML=tasks.map((t,i)=>
+`<div class="task ${t.done?'done':''}">
+<span onclick="toggleTask(${i})">${t.done?'✓':'○'} ${escapeHTML(t.text)}</span>
+<button class="danger" onclick="deleteTask(${i})">×</button>
+</div>`).join('');
+
+document.getElementById('subjectList').innerHTML=subjects.map((s,i)=>
+`<div class="subject">${escapeHTML(s)}
+<button class="danger" onclick="deleteSubject(${i})">×</button></div>`).join('');
+
+document.getElementById('cardList').innerHTML=cards.map((c,i)=>
+`<div class="flash"><div><strong>${escapeHTML(c.q)}</strong>
+<p id="ans${i}" class="muted hidden">${escapeHTML(c.a)}</p>
+<button class="secondary" onclick="document.getElementById('ans${i}').classList.toggle('hidden')">Reveal</button></div>
+<button class="danger" onclick="cards.splice(${i},1);save()">×</button></div>`).join('');
+
+let done=tasks.filter(t=>t.done).length;
+let pct=tasks.length?Math.round(done/tasks.length*100):0;
+
+document.getElementById('total').textContent=tasks.length;
+document.getElementById('completed').textContent=done;
+document.getElementById('subjectCount').textContent=subjects.length;
+document.getElementById('progress').style.width=pct+'%';
+document.getElementById('progressText').textContent=pct+'% completed';
+}
+
+const knowledge=[
+{keys:['photosynthesis','plants'],answer:'Photosynthesis is how green plants use light energy, water and carbon dioxide to make glucose and oxygen.'},
+{keys:['gravity'],answer:'Gravity is the attraction between objects with mass. Earth gravity pulls objects towards its centre.'},
+{keys:['mitosis','cell division'],answer:'Mitosis is cell division that produces two genetically identical daughter cells.'},
+{keys:['fraction','fractions'],answer:'A fraction represents part of a whole. The numerator is the top number and the denominator is the bottom number.'},
+{keys:['algebra'],answer:'Algebra uses letters to represent unknown numbers. For example, x + 3 = 7 means x = 4.'},
+{keys:['pythagoras','pythagorean'],answer:'Pythagoras theorem: a² + b² = c². It applies to right-angled triangles.'},
+{keys:['newton','motion'],answer:'Newton’s three laws explain inertia, forces and how objects interact.'},
+{keys:['democracy'],answer:'Democracy is a system of government where people participate in choosing their leaders.'},
+{keys:['water cycle'],answer:'The water cycle includes evaporation, condensation, precipitation and collection.'},
+{keys:['atom','atoms'],answer:'An atom is the basic unit of an element. It contains protons, neutrons and electrons.'},
+{keys:['ecosystem'],answer:'An ecosystem consists of living organisms interacting with one another and their environment.'}
+];
+
+function addMessage(sender,message){
+let chat=document.getElementById('chat');
+let div=document.createElement('div');
+div.className='message';
+let label=document.createElement('strong');
+label.textContent=sender+': ';
+let content=document.createElement('span');
+content.textContent=message;
+div.append(label,content);
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+const API_URL="https://YOUR-WORKER-URL.workers.dev/chat";
+let chatHistory=[];
+
+async function askIQ(){
+let input=document.getElementById('chatInput');
+let question=input.value.trim();
+if(!question)return;
+
+addMessage('You',question);
+input.value='';
+
+chatHistory.push({role:'user',content:question});
+
+let button=document.getElementById('sendButton');
+button.disabled=true;
+button.textContent='Thinking...';
+
+try{
+if(API_URL.includes('YOUR-WORKER-URL'))throw new Error('AI not connected');
+
+let response=await fetch(API_URL,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages:chatHistory.slice(-12)})
+});
+
+let data=await response.json();
+if(!response.ok||!data.answer)throw new Error('AI unavailable');
+
+chatHistory.push({role:'assistant',content:data.answer});
+addMessage('IQ Assistant',data.answer);
+
+}catch(error){
+let q=question.toLowerCase();
+let match=knowledge.find(item=>item.keys.some(k=>q.includes(k)));
+
+if(match){
+addMessage('IQ Assistant (offline)',match.answer);
+}else{
+addMessage('IQ Assistant','The online AI is not connected yet. I can still answer some questions using my offline study library.');
+}
+}finally{
+button.disabled=false;
+button.textContent='Send message';
+}
+}
+
+function clearChat(){
+chatHistory=[];
+document.getElementById('chat').innerHTML='';
+addMessage('IQ Assistant','Chat cleared. What would you like to learn?');
+}
+
+function updateConnection(){
+document.getElementById('connection').textContent=
+navigator.onLine?'Internet available.':'Offline mode.';
+}
+
+window.addEventListener('online',updateConnection);
+window.addEventListener('offline',updateConnection);
+
+let seconds=1500;
+let interval=null;
+
+function updateClock(){
+document.getElementById('clock').textContent=
+String(Math.floor(seconds/60)).padStart(2,'0')+':'+
+String(seconds%60).padStart(2,'0');
+}
+
+function startTimer(){
+if(interval)return;
+interval=setInterval(()=>{
+if(seconds>0){seconds--;updateClock();}
+else{pauseTimer();alert('Focus session complete!');}
+},1000);
+}
+
+function pauseTimer(){
+clearInterval(interval);
+interval=null;
+}
+
+function resetTimer(){
+pauseTimer();
+seconds=1500;
+updateClock();
+}
+
+render();
+updateClock();
+updateConnection();
+</script>
+</body>
+</html>
