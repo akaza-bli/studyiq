@@ -3,338 +3,413 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>STUDYIQ</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
-header{padding:20px;background:#172337;display:flex;justify-content:space-between}
+header{padding:18px;background:#172337;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:bold;color:#80aaff}
 main{max-width:850px;margin:auto;padding:18px}
-h1{font-size:27px}
-h2{font-size:19px}
+h1{font-size:27px}h2{font-size:19px}
 .muted{color:#9baac0;font-size:13px}
 nav{display:flex;gap:7px;overflow-x:auto;padding:15px 0}
-button{border:0;border-radius:9px;background:#5689f5;color:white;padding:12px;font-weight:bold}
+button{border:0;border-radius:9px;background:#5689f5;color:white;padding:12px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-.secondary{background:#30415b}
-.danger{background:#a83c50}
+.secondary{background:#30415b}.danger{background:#a83c50}
 .panel,.stat{background:#1c2b41;border:1px solid #30415b;border-radius:13px;padding:15px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
 .stat strong{display:block;font-size:24px;color:#8db5ff;margin-top:7px}
 input{width:100%;padding:13px;margin:7px 0 12px;border-radius:8px;border:1px solid #43536b;background:#101c2d;color:white;font-size:15px}
-.hidden{display:none}
+.hidden{display:none!important}
 .task,.subject,.flash{background:#263750;padding:12px;border-radius:9px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:9px}
 .task.done{opacity:.55;text-decoration:line-through}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
 .timer{text-align:center;font-size:55px;margin:22px;font-weight:bold}
-#chat{height:300px;overflow-y:auto;margin:15px 0}
-.message{padding:12px;background:#263750;border-radius:10px;margin:9px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#chat{height:260px;overflow-y:auto;margin:15px 0}
+.message{padding:12px;background:#263750;border-radius:10px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{text-align:center;padding:30px;color:#788ba6;font-size:12px}
+.status{padding:10px;border-radius:8px;background:#263750;margin:10px 0;font-size:13px}
 </style>
 </head>
-
 <body>
-
 <header>
-<div class="logo">STUDYIQ.</div>
-<span class="muted">STUDY SMARTER</span>
+ <div class="logo">STUDYIQ.</div>
+ <span class="muted">STUDY SMARTER</span>
 </header>
 
 <main>
+<section id="account" class="panel">
+ <h2>Your STUDYIQ account</h2>
+ <p id="accountStatus" class="muted">Not signed in. Your data is saved on this device.</p>
+ <div id="authForm">
+  <input id="email" type="email" placeholder="Email address" autocomplete="email">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <div class="actions">
+   <button onclick="emailSignIn()">Log in</button>
+   <button class="secondary" onclick="emailSignUp()">Create account</button>
+  </div>
+  <button onclick="googleSignIn()" style="width:100%;margin-top:9px">Continue with Google</button>
+ </div>
+ <button id="signOut" class="danger hidden" onclick="logout()">Sign out</button>
+ <p id="authMessage" class="muted"></p>
+</section>
 
 <section id="dashboard">
-<h1>Welcome to STUDYIQ.</h1>
-<p class="muted">Your learning journey starts here.</p>
-
-<div class="stats">
-<div class="stat">Tasks<strong id="total">0</strong></div>
-<div class="stat">Completed<strong id="completed">0</strong></div>
-<div class="stat">Subjects<strong id="subjectCount">0</strong></div>
-</div>
-
-<div class="panel">
-<h2>Your progress</h2>
-<div style="background:#34445d;height:10px;border-radius:10px">
-<div id="progress" style="background:#699aff;width:0%;height:10px;border-radius:10px"></div>
-</div>
-<p class="muted" id="progressText">0% completed</p>
-</div>
+ <h1>Welcome to STUDYIQ.</h1>
+ <p class="muted">Your learning journey starts here.</p>
+ <div class="stats">
+  <div class="stat">Tasks<strong id="total">0</strong></div>
+  <div class="stat">Completed<strong id="completed">0</strong></div>
+  <div class="stat">Subjects<strong id="subjectCount">0</strong></div>
+ </div>
+ <div class="panel">
+  <h2>Your progress</h2>
+  <div style="background:#34445d;height:10px;border-radius:10px">
+   <div id="progress" style="background:#699aff;width:0%;height:10px;border-radius:10px"></div>
+  </div>
+  <p class="muted" id="progressText">0% completed</p>
+ </div>
 </section>
 
 <nav>
-<button onclick="show('dashboard')">Home</button>
-<button onclick="show('tasks')" class="secondary">Tasks</button>
-<button onclick="show('subjects')" class="secondary">Subjects</button>
-<button onclick="show('timer')" class="secondary">Focus</button>
-<button onclick="show('cards')" class="secondary">Flashcards</button>
-<button onclick="show('assistant')" class="secondary">IQ Assistant</button>
+ <button onclick="show('dashboard')">Home</button>
+ <button class="secondary" onclick="show('tasks')">Tasks</button>
+ <button class="secondary" onclick="show('subjects')">Subjects</button>
+ <button class="secondary" onclick="show('timer')">Focus</button>
+ <button class="secondary" onclick="show('cards')">Flashcards</button>
+ <button class="secondary" onclick="show('assistant')">IQ Assistant</button>
 </nav>
 
 <section id="tasks" class="hidden">
-<div class="panel">
-<h2>Study tasks</h2>
-<input id="taskInput" placeholder="What do you need to study?">
-<button onclick="addTask()">Add task</button>
-<div id="taskList"></div>
-</div>
+ <div class="panel">
+  <h2>Study tasks</h2>
+  <input id="taskInput" placeholder="What do you need to study?">
+  <button onclick="addTask()">Add task</button>
+  <div id="taskList"></div>
+ </div>
 </section>
 
 <section id="subjects" class="hidden">
-<div class="panel">
-<h2>My subjects</h2>
-<input id="subjectInput" placeholder="e.g. Mathematics">
-<button onclick="addSubject()">Add subject</button>
-<div id="subjectList"></div>
-</div>
+ <div class="panel">
+  <h2>My subjects</h2>
+  <input id="subjectInput" placeholder="e.g. Mathematics">
+  <button onclick="addSubject()">Add subject</button>
+  <div id="subjectList"></div>
+ </div>
 </section>
 
 <section id="timer" class="hidden">
-<div class="panel">
-<h2>Focus session</h2>
-<p class="muted">Concentrate on one task at a time.</p>
-<div class="timer" id="clock">25:00</div>
-<div class="actions">
-<button onclick="startTimer()">Start</button>
-<button onclick="pauseTimer()" class="secondary">Pause</button>
-<button onclick="resetTimer()" class="danger">Reset</button>
-</div>
-</div>
+ <div class="panel">
+  <h2>Focus session</h2>
+  <p class="muted">Concentrate on one task at a time.</p>
+  <div class="timer" id="clock">25:00</div>
+  <div class="actions">
+   <button onclick="startTimer()">Start</button>
+   <button class="secondary" onclick="pauseTimer()">Pause</button>
+   <button class="danger" onclick="resetTimer()">Reset</button>
+  </div>
+ </div>
 </section>
 
 <section id="cards" class="hidden">
-<div class="panel">
-<h2>Flashcards</h2>
-<input id="question" placeholder="Question">
-<input id="answer" placeholder="Answer">
-<button onclick="addCard()">Create flashcard</button>
-<div id="cardList"></div>
-</div>
+ <div class="panel">
+  <h2>Flashcards</h2>
+  <input id="question" placeholder="Question">
+  <input id="answer" placeholder="Answer">
+  <button onclick="addCard()">Create flashcard</button>
+  <div id="cardList"></div>
+ </div>
 </section>
 
 <section id="assistant" class="hidden">
-<div class="panel">
-<h2>IQ Assistant</h2>
-<p class="muted">Your personal AI study companion.</p>
-<p id="connection" class="muted">Checking connection...</p>
-
-<div id="chat">
-<div class="message">IQ Assistant: Hello! What would you like to learn today?</div>
-</div>
-
-<input id="chatInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')askIQ()">
-
-<button id="sendButton" onclick="askIQ()">Send message</button>
-<button onclick="clearChat()" class="secondary">Clear chat</button>
-</div>
+ <div class="panel">
+  <h2>IQ Assistant</h2>
+  <p class="muted">Your AI study companion.</p>
+  <p id="connection" class="muted">Checking connection...</p>
+  <div id="chat">
+   <div class="message">IQ Assistant: Online AI connection is not configured yet.</div>
+  </div>
+  <input id="chatInput" placeholder="Ask a study question..." onkeydown="if(event.key==='Enter')askIQ()">
+  <button id="sendButton" onclick="askIQ()">Send message</button>
+  <button class="secondary" onclick="clearChat()">Clear chat</button>
+ </div>
 </section>
 
 <footer>STUDYIQ © 2026 · Education without boundaries.</footer>
-
 </main>
 
-<script>
-const load = key => JSON.parse(localStorage.getItem(key)||'[]');
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+ getAuth,GoogleAuthProvider,signInWithPopup,
+ createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDoc,setDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-let tasks=load('siq_tasks');
-let subjects=load('siq_subjects');
-let cards=load('siq_cards');
+/* ADD YOUR FIREBASE WEB CONFIG HERE */
+const firebaseConfig = {
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ storageBucket:"YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
+};
 
-function save(){
-localStorage.setItem('siq_tasks',JSON.stringify(tasks));
-localStorage.setItem('siq_subjects',JSON.stringify(subjects));
-localStorage.setItem('siq_cards',JSON.stringify(cards));
-render();
+let auth=null,db=null,user=null;
+const configured=!Object.values(firebaseConfig).some(v=>v.startsWith("YOUR_"));
+
+if(configured){
+ const app=initializeApp(firebaseConfig);
+ auth=getAuth(app);
+ db=getFirestore(app);
+}else{
+ document.getElementById("authMessage").textContent=
+ "Firebase setup required before accounts can be used.";
 }
 
-function show(id){
-['dashboard','tasks','subjects','timer','cards','assistant'].forEach(x=>{
-document.getElementById(x).classList.toggle('hidden',x!==id);
+const load=k=>JSON.parse(localStorage.getItem(k)||"[]");
+let tasks=load("siq_tasks");
+let subjects=load("siq_subjects");
+let cards=load("siq_cards");
+let chatHistory=[];
+let syncTimer=null;
+
+function localSave(){
+ localStorage.setItem("siq_tasks",JSON.stringify(tasks));
+ localStorage.setItem("siq_subjects",JSON.stringify(subjects));
+ localStorage.setItem("siq_cards",JSON.stringify(cards));
+ render();
+ if(user) scheduleSync();
+}
+
+function scheduleSync(){
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(syncData,800);
+}
+
+async function syncData(){
+ if(!user||!db)return;
+ try{
+  await setDoc(doc(db,"users",user.uid),{
+   tasks,subjects,cards,updatedAt:Date.now()
+  });
+  document.getElementById("accountStatus").textContent=
+   "Signed in as "+user.email+" · Synced";
+ }catch(e){
+  document.getElementById("accountStatus").textContent=
+   "Signed in · Sync failed: "+e.message;
+ }
+}
+
+async function emailSignIn(){
+ if(!auth)return showAuthError("Firebase is not configured yet.");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return showAuthError("Enter your email and password.");
+ try{await signInWithEmailAndPassword(auth,email,password);}
+ catch(e){showAuthError(e.message);}
+}
+
+async function emailSignUp(){
+ if(!auth)return showAuthError("Firebase is not configured yet.");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return showAuthError("Enter your email and password.");
+ if(password.length<6)return showAuthError("Use a password with at least 6 characters.");
+ try{await createUserWithEmailAndPassword(auth,email,password);}
+ catch(e){showAuthError(e.message);}
+}
+
+async function googleSignIn(){
+ if(!auth)return showAuthError("Firebase is not configured yet.");
+ try{
+  await signInWithPopup(auth,new GoogleAuthProvider());
+ }catch(e){showAuthError(e.message);}
+}
+
+async function logout(){
+ if(auth)await signOut(auth);
+}
+
+function showAuthError(message){
+ document.getElementById("authMessage").textContent=message;
+}
+
+onAuthStateChanged(auth,async currentUser=>{
+ user=currentUser;
+ const status=document.getElementById("accountStatus");
+ document.getElementById("authForm").classList.toggle("hidden",!!user);
+ document.getElementById("signOut").classList.toggle("hidden",!user);
+
+ if(!user){
+  status.textContent="Not signed in. Your data is saved on this device.";
+  return;
+ }
+
+ status.textContent="Loading your study data...";
+ try{
+  const ref=doc(db,"users",user.uid);
+  const snap=await getDoc(ref);
+  if(snap.exists()){
+   const data=snap.data();
+   tasks=Array.isArray(data.tasks)?data.tasks:[];
+   subjects=Array.isArray(data.subjects)?data.subjects:[];
+   cards=Array.isArray(data.cards)?data.cards:[];
+   localSave();
+  }else{
+   await syncData();
+  }
+  status.textContent="Signed in as "+user.email+" · Synced";
+ }catch(e){
+  status.textContent="Signed in · Could not load cloud data.";
+ }
 });
-}
 
-function addTask(){
-let v=document.getElementById('taskInput').value.trim();
-if(!v)return;
-tasks.push({text:v,done:false});
-document.getElementById('taskInput').value='';
-save();
-}
+window.show=id=>{
+ ["dashboard","tasks","subjects","timer","cards","assistant"]
+ .forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));
+};
 
-function toggleTask(i){tasks[i].done=!tasks[i].done;save()}
-function deleteTask(i){tasks.splice(i,1);save()}
+window.addTask=()=>{
+ const el=document.getElementById("taskInput"),v=el.value.trim();
+ if(!v)return;
+ tasks.push({text:v,done:false});
+ el.value="";localSave();
+};
+window.toggleTask=i=>{tasks[i].done=!tasks[i].done;localSave()};
+window.deleteTask=i=>{tasks.splice(i,1);localSave()};
 
-function addSubject(){
-let v=document.getElementById('subjectInput').value.trim();
-if(!v)return;
-subjects.push(v);
-document.getElementById('subjectInput').value='';
-save();
-}
+window.addSubject=()=>{
+ const el=document.getElementById("subjectInput"),v=el.value.trim();
+ if(!v)return;
+ subjects.push(v);el.value="";localSave();
+};
+window.deleteSubject=i=>{subjects.splice(i,1);localSave()};
 
-function deleteSubject(i){subjects.splice(i,1);save()}
-
-function addCard(){
-let q=document.getElementById('question').value.trim();
-let a=document.getElementById('answer').value.trim();
-if(!q||!a)return;
-cards.push({q,a});
-document.getElementById('question').value='';
-document.getElementById('answer').value='';
-save();
-}
+window.addCard=()=>{
+ const q=document.getElementById("question").value.trim();
+ const a=document.getElementById("answer").value.trim();
+ if(!q||!a)return;
+ cards.push({q,a});
+ document.getElementById("question").value="";
+ document.getElementById("answer").value="";
+ localSave();
+};
 
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function render(){
-document.getElementById('taskList').innerHTML=tasks.map((t,i)=>
-`<div class="task ${t.done?'done':''}">
-<span onclick="toggleTask(${i})">${t.done?'✓':'○'} ${escapeHTML(t.text)}</span>
-<button class="danger" onclick="deleteTask(${i})">×</button>
-</div>`).join('');
+ document.getElementById("taskList").innerHTML=tasks.map((t,i)=>
+ `<div class="task ${t.done?"done":""}">
+ <span onclick="toggleTask(${i})">${t.done?"✓":"○"} ${escapeHTML(t.text)}</span>
+ <button class="danger" onclick="deleteTask(${i})">×</button></div>`
+ ).join("");
 
-document.getElementById('subjectList').innerHTML=subjects.map((s,i)=>
-`<div class="subject">${escapeHTML(s)}
-<button class="danger" onclick="deleteSubject(${i})">×</button></div>`).join('');
+ document.getElementById("subjectList").innerHTML=subjects.map((s,i)=>
+ `<div class="subject">${escapeHTML(s)}
+ <button class="danger" onclick="deleteSubject(${i})">×</button></div>`
+ ).join("");
 
-document.getElementById('cardList').innerHTML=cards.map((c,i)=>
-`<div class="flash"><div><strong>${escapeHTML(c.q)}</strong>
-<p id="ans${i}" class="muted hidden">${escapeHTML(c.a)}</p>
-<button class="secondary" onclick="document.getElementById('ans${i}').classList.toggle('hidden')">Reveal</button></div>
-<button class="danger" onclick="cards.splice(${i},1);save()">×</button></div>`).join('');
+ document.getElementById("cardList").innerHTML=cards.map((c,i)=>
+ `<div class="flash"><div><strong>${escapeHTML(c.q)}</strong>
+ <p id="ans${i}" class="muted hidden">${escapeHTML(c.a)}</p>
+ <button class="secondary" onclick="document.getElementById('ans${i}').classList.toggle('hidden')">Reveal</button>
+ </div><button class="danger" onclick="deleteCard(${i})">×</button></div>`
+ ).join("");
 
-let done=tasks.filter(t=>t.done).length;
-let pct=tasks.length?Math.round(done/tasks.length*100):0;
-
-document.getElementById('total').textContent=tasks.length;
-document.getElementById('completed').textContent=done;
-document.getElementById('subjectCount').textContent=subjects.length;
-document.getElementById('progress').style.width=pct+'%';
-document.getElementById('progressText').textContent=pct+'% completed';
+ const done=tasks.filter(t=>t.done).length;
+ const pct=tasks.length?Math.round(done/tasks.length*100):0;
+ document.getElementById("total").textContent=tasks.length;
+ document.getElementById("completed").textContent=done;
+ document.getElementById("subjectCount").textContent=subjects.length;
+ document.getElementById("progress").style.width=pct+"%";
+ document.getElementById("progressText").textContent=pct+"% completed";
 }
+window.deleteCard=i=>{cards.splice(i,1);localSave()};
 
-const knowledge=[
-{keys:['photosynthesis','plants'],answer:'Photosynthesis is how green plants use light energy, water and carbon dioxide to make glucose and oxygen.'},
-{keys:['gravity'],answer:'Gravity is the attraction between objects with mass. Earth gravity pulls objects towards its centre.'},
-{keys:['mitosis','cell division'],answer:'Mitosis is cell division that produces two genetically identical daughter cells.'},
-{keys:['fraction','fractions'],answer:'A fraction represents part of a whole. The numerator is the top number and the denominator is the bottom number.'},
-{keys:['algebra'],answer:'Algebra uses letters to represent unknown numbers. For example, x + 3 = 7 means x = 4.'},
-{keys:['pythagoras','pythagorean'],answer:'Pythagoras theorem: a² + b² = c². It applies to right-angled triangles.'},
-{keys:['newton','motion'],answer:'Newton’s three laws explain inertia, forces and how objects interact.'},
-{keys:['democracy'],answer:'Democracy is a system of government where people participate in choosing their leaders.'},
-{keys:['water cycle'],answer:'The water cycle includes evaporation, condensation, precipitation and collection.'},
-{keys:['atom','atoms'],answer:'An atom is the basic unit of an element. It contains protons, neutrons and electrons.'},
-{keys:['ecosystem'],answer:'An ecosystem consists of living organisms interacting with one another and their environment.'}
-];
+/* AI CONNECTION: replace this with your deployed Worker URL */
+const API_URL="https://YOUR-WORKER-URL.workers.dev/chat";
 
 function addMessage(sender,message){
-let chat=document.getElementById('chat');
-let div=document.createElement('div');
-div.className='message';
-let label=document.createElement('strong');
-label.textContent=sender+': ';
-let content=document.createElement('span');
-content.textContent=message;
-div.append(label,content);
-chat.appendChild(div);
-chat.scrollTop=chat.scrollHeight;
+ const div=document.createElement("div");
+ div.className="message";
+ const strong=document.createElement("strong");
+ strong.textContent=sender+": ";
+ const span=document.createElement("span");
+ span.textContent=message;
+ div.append(strong,span);
+ const chat=document.getElementById("chat");
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
 }
 
-const API_URL="https://YOUR-WORKER-URL.workers.dev/chat";
-let chatHistory=[];
+window.askIQ=async()=>{
+ const input=document.getElementById("chatInput");
+ const question=input.value.trim();
+ if(!question)return;
+ addMessage("You",question);
+ input.value="";
+ const button=document.getElementById("sendButton");
+ button.disabled=true;button.textContent="Thinking...";
+ try{
+  if(API_URL.includes("YOUR-WORKER-URL"))throw new Error("AI is not configured.");
+  chatHistory.push({role:"user",content:question});
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:chatHistory.slice(-12)})
+  });
+  const data=await response.json();
+  if(!response.ok||!data.answer)throw new Error("AI service unavailable.");
+  chatHistory.push({role:"assistant",content:data.answer});
+  addMessage("IQ Assistant",data.answer);
+ }catch(e){
+  addMessage("IQ Assistant","The AI service is not connected yet. Your other study tools remain available.");
+ }finally{
+  button.disabled=false;button.textContent="Send message";
+ }
+};
 
-async function askIQ(){
-let input=document.getElementById('chatInput');
-let question=input.value.trim();
-if(!question)return;
-
-addMessage('You',question);
-input.value='';
-
-chatHistory.push({role:'user',content:question});
-
-let button=document.getElementById('sendButton');
-button.disabled=true;
-button.textContent='Thinking...';
-
-try{
-if(API_URL.includes('YOUR-WORKER-URL'))throw new Error('AI not connected');
-
-let response=await fetch(API_URL,{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({messages:chatHistory.slice(-12)})
-});
-
-let data=await response.json();
-if(!response.ok||!data.answer)throw new Error('AI unavailable');
-
-chatHistory.push({role:'assistant',content:data.answer});
-addMessage('IQ Assistant',data.answer);
-
-}catch(error){
-let q=question.toLowerCase();
-let match=knowledge.find(item=>item.keys.some(k=>q.includes(k)));
-
-if(match){
-addMessage('IQ Assistant (offline)',match.answer);
-}else{
-addMessage('IQ Assistant','The online AI is not connected yet. I can still answer some questions using my offline study library.');
-}
-}finally{
-button.disabled=false;
-button.textContent='Send message';
-}
-}
-
-function clearChat(){
-chatHistory=[];
-document.getElementById('chat').innerHTML='';
-addMessage('IQ Assistant','Chat cleared. What would you like to learn?');
-}
+window.clearChat=()=>{
+ chatHistory=[];
+ document.getElementById("chat").innerHTML="";
+ addMessage("IQ Assistant","Chat cleared.");
+};
 
 function updateConnection(){
-document.getElementById('connection').textContent=
-navigator.onLine?'Internet available.':'Offline mode.';
+ document.getElementById("connection").textContent=
+ navigator.onLine?"Internet available.":"Offline mode.";
 }
+window.addEventListener("online",updateConnection);
+window.addEventListener("offline",updateConnection);
 
-window.addEventListener('online',updateConnection);
-window.addEventListener('offline',updateConnection);
-
-let seconds=1500;
-let interval=null;
-
+let seconds=1500,interval=null;
 function updateClock(){
-document.getElementById('clock').textContent=
-String(Math.floor(seconds/60)).padStart(2,'0')+':'+
-String(seconds%60).padStart(2,'0');
+ document.getElementById("clock").textContent=
+ String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+ String(seconds%60).padStart(2,"0");
 }
-
-function startTimer(){
-if(interval)return;
-interval=setInterval(()=>{
-if(seconds>0){seconds--;updateClock();}
-else{pauseTimer();alert('Focus session complete!');}
-},1000);
-}
-
-function pauseTimer(){
-clearInterval(interval);
-interval=null;
-}
-
-function resetTimer(){
-pauseTimer();
-seconds=1500;
-updateClock();
-}
+window.startTimer=()=>{
+ if(interval)return;
+ interval=setInterval(()=>{
+  if(seconds>0){seconds--;updateClock();}
+  else{window.pauseTimer();alert("Focus session complete!");}
+ },1000);
+};
+window.pauseTimer=()=>{clearInterval(interval);interval=null};
+window.resetTimer=()=>{
+ window.pauseTimer();seconds=1500;updateClock();
+};
 
 render();
 updateClock();
